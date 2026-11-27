@@ -1,0 +1,1344 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Задачи по постоянному току</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+  /* ===== Цвета: светлая тема ===== */
+  :root {
+    --bg: #f3f5fb; --card: #ffffff; --text: #19203a; --muted: #636b85; --line: #e1e5f0;
+    --field: #f6f8fd;
+    --accent: #4f46e5; --accent2: #f59e0b; --gold: #f5a524;
+    --ok: #16a34a; --ok-bg: #e8f7ee; --bad: #dc2626; --bad-bg: #fdecec;
+    --hint-bg: #fff6df; --sol-bg: #eceefe;
+    --c-ohm: #2563eb; --c-circ: #d97706; --c-power: #e11d48;
+    --shadow: 0 6px 20px rgba(30, 40, 120, .08);
+  }
+  /* ===== Цвета: тёмная тема телефона ===== */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1020; --card: #171b2e; --text: #e9ecf8; --muted: #9ba2bd; --line: #2a3050;
+      --field: #11152a;
+      --accent: #818cf8; --accent2: #fbbf24; --gold: #ffc246;
+      --ok: #4ade80; --ok-bg: #14301f; --bad: #f87171; --bad-bg: #3a1a1a;
+      --hint-bg: #352d17; --sol-bg: #22264a;
+      --c-ohm: #60a5fa; --c-circ: #fbbf24; --c-power: #fb7185;
+      --shadow: 0 6px 20px rgba(0, 0, 0, .35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 0 16px 16px; }
+  button { font-family: inherit; }
+  [hidden] { display: none !important; }
+
+  /* ===== Шапка с градиентом и «искрами» ===== */
+  .hero {
+    position: relative; overflow: hidden; color: #fff;
+    background: linear-gradient(135deg, #1e3a8a 0%, #4f46e5 55%, #f59e0b 120%);
+    border-radius: 0 0 28px 28px; padding: 28px 16px 22px;
+  }
+  .hero-in { position: relative; z-index: 1; max-width: 688px; margin: 0 auto; }
+  .hero h1 { font-size: 2rem; font-weight: 900; margin: 0; letter-spacing: -.5px; line-height: 1.15; }
+  .hero p { margin: 6px 0 16px; opacity: .92; }
+  .bolt { position: absolute; opacity: .22; animation: zap 4s ease-in-out infinite; }
+  @keyframes zap { 0%, 100% { opacity: .12; transform: scale(1); } 8% { opacity: .5; } 10% { opacity: .15; } 12% { opacity: .45; transform: scale(1.06); } 30% { opacity: .2; } }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { background: rgba(255,255,255,.16); border-radius: 14px; padding: 8px 10px; backdrop-filter: blur(4px); }
+  .stat b { display: block; font-size: 1.35rem; font-weight: 900; line-height: 1.2; }
+  .stat span { font-size: .78rem; opacity: .9; }
+  .rank { margin-top: 10px; background: rgba(255,255,255,.16); border-radius: 14px; padding: 10px 12px; }
+  .rank-top { display: flex; justify-content: space-between; gap: 8px; font-size: .9rem; }
+  .rank-top b { font-weight: 900; }
+  .rank-bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.25); margin-top: 6px; overflow: hidden; }
+  .rank-bar div { height: 100%; width: 0; background: #fff; border-radius: 4px; transition: width .5s; }
+
+  /* ===== Липкая полоска: вкладки и прогресс ===== */
+  .sticky { position: sticky; top: 0; z-index: 20; background: var(--bg); padding: 10px 0 8px; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 4px; margin-bottom: 8px; }
+  .tabs button { border: 0; background: none; color: var(--muted); font-weight: 800; font-size: .92rem; padding: 8px 4px; border-radius: 10px; cursor: pointer; transition: background .2s, color .2s; }
+  .tabs button.on { background: linear-gradient(135deg, var(--accent), #2563eb); color: #fff; }
+  .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .5s; }
+  .sticky-row { display: flex; justify-content: space-between; align-items: center; font-size: .88rem; color: var(--muted); margin-top: 4px; }
+  .sticky-row b { color: var(--gold); }
+  .exam-row { display: flex; justify-content: space-between; font-size: .95rem; font-weight: 700; }
+  .exam-row b { color: var(--accent); font-size: 1.05rem; }
+  .exam-row.late b#exTime { color: var(--bad); animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .4; } }
+  .linkbtn { background: none; border: 0; color: var(--accent); font: inherit; font-weight: 700; padding: 0; cursor: pointer; }
+
+  /* ===== Общий вид карточек ===== */
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 16px; margin: 14px 0; box-shadow: var(--shadow);
+  }
+  .card h2 { font-size: 1.15rem; font-weight: 800; margin: 0 0 4px; }
+  .muted { color: var(--muted); font-size: .92rem; margin: 0 0 10px; }
+  .view { animation: rise .3s ease both; }
+
+  /* ===== Симулятор цепи ===== */
+  #circCanvas { display: block; width: 100%; height: 230px; border-radius: 12px; background: var(--field); border: 1px solid var(--line); }
+  .seg { display: inline-flex; background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: none; color: var(--muted); font-weight: 800; font-size: .88rem; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .mode { display: flex; justify-content: center; margin: 0 0 10px; }
+  .mode .seg { width: 100%; }
+  .mode .seg button { flex: 1; }
+  .gauges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 8px; }
+  .g { background: var(--field); border: 1px solid var(--line); border-radius: 12px; padding: 8px; text-align: center; }
+  .g span { display: block; font-size: .75rem; color: var(--muted); }
+  .g b { font-size: 1.3rem; font-weight: 900; }
+  .g small { color: var(--muted); margin-left: 2px; }
+  .g.i b { color: var(--accent); }
+  .ctable { font-size: .88rem; }
+  .ctable th { text-align: right; color: var(--muted); font-weight: 700; padding: 4px; }
+  .ctable th:first-child { text-align: left; }
+  .ctable td { text-align: right; font-weight: 700; padding: 5px 4px; border-top: 1px solid var(--line); white-space: nowrap; }
+  .ctable td:first-child { text-align: left; font-weight: 800; }
+  .ctable tr.total td { color: var(--accent); }
+  .sl { display: block; margin: 10px 0; }
+  .sl-top { display: flex; justify-content: space-between; font-size: .9rem; font-weight: 600; }
+  .sl-top output { color: var(--accent); font-weight: 800; }
+  input[type=range] { width: 100%; margin: 6px 0 0; accent-color: var(--accent); height: 28px; }
+  .sim-tip { background: var(--sol-bg); border-radius: 12px; padding: 10px 12px; font-size: .92rem; margin: 10px 0 0; min-height: 3em; }
+  .flash { animation: tipflash .6s; }
+  @keyframes tipflash { from { transform: scale(.98); opacity: .4; } to { transform: none; opacity: 1; } }
+  .plot-head { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 8px; gap: 8px; }
+  .plot-head h3 { margin: 0; font-size: 1rem; font-weight: 800; }
+  #plotCanvas { display: block; width: 100%; height: 190px; border-radius: 12px; background: var(--field); border: 1px solid var(--line); }
+  .plot-foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-top: 8px; }
+  .plot-note { font-size: .88rem; color: var(--muted); margin: 0; }
+
+  /* ===== Кнопка скачивания теории ===== */
+  .theory { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); transition: transform .1s; }
+  .theory:active { transform: scale(.98); }
+  .theory-ic {
+    flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+    background: linear-gradient(135deg, #2b579a, #4a8be0); color: #fff; font-weight: 900; font-size: 1.3rem;
+  }
+  .theory-tx { flex: 1; min-width: 0; }
+  .theory-tx b { display: block; font-weight: 800; }
+  .theory-tx small { color: var(--muted); }
+  .theory-arr { flex: none; font-size: 1.4rem; font-weight: 900; color: var(--accent); }
+
+  /* ===== Шпаргалка ===== */
+  details.sheet summary { font-weight: 800; cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; margin-top: 10px; }
+  .sheet td { padding: 6px 4px; border-top: 1px solid var(--line); vertical-align: top; }
+  .sheet td:nth-child(2) { white-space: nowrap; font-weight: 700; }
+  .rules { font-size: .92rem; margin: 10px 0 0; padding-left: 20px; }
+
+  /* ===== Фильтр по темам ===== */
+  .filters { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 2px; scrollbar-width: none; }
+  .filters::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none; border: 1px solid var(--line); background: var(--card); color: var(--text);
+    border-radius: 999px; padding: 7px 14px; font-size: .9rem; font-weight: 700; cursor: pointer;
+  }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* ===== Карточка задачи ===== */
+  .task { border-left: 5px solid var(--tc); animation: rise .4s ease both; }
+  .task.ohm { --tc: var(--c-ohm); } .task.circ { --tc: var(--c-circ); } .task.power { --tc: var(--c-power); }
+  .task.hidden { display: none; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .task-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+  .tag { font-size: .75rem; font-weight: 800; color: var(--tc); background: color-mix(in srgb, var(--tc) 14%, transparent);
+    padding: 3px 10px; border-radius: 999px; }
+  .stars { font-size: 1.15rem; letter-spacing: 2px; white-space: nowrap; }
+  .stars .on { color: var(--gold); }
+  .stars .pot { color: color-mix(in srgb, var(--gold) 45%, var(--line)); }
+  .stars .off { color: var(--line); }
+  .stars.pop span.on { display: inline-block; animation: pop .5s ease both; }
+  .stars.pop span.on:nth-child(2) { animation-delay: .1s; } .stars.pop span.on:nth-child(3) { animation-delay: .2s; }
+  @keyframes pop { 0% { transform: scale(.2) rotate(-40deg); } 60% { transform: scale(1.5) rotate(10deg); } 100% { transform: none; } }
+  .task.solved { background: linear-gradient(180deg, color-mix(in srgb, var(--ok) 7%, var(--card)), var(--card) 70%); }
+  .cond { margin: 0 0 10px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row input {
+    flex: 1; min-width: 0; font: inherit; font-weight: 700; padding: 11px 12px; border-radius: 12px;
+    border: 2px solid var(--line); background: var(--field); color: var(--text); outline: none; transition: border-color .2s;
+  }
+  .row input:focus { border-color: var(--accent); }
+  .unit { color: var(--muted); white-space: nowrap; font-weight: 700; }
+  .fmt { font-size: .8rem; color: var(--muted); margin: 4px 0 10px; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btns button, .bigbtn {
+    font-size: .95rem; font-weight: 700; padding: 10px 14px; border-radius: 12px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--text); transition: transform .1s;
+  }
+  .btns button:active, .opts button:active, .chip:active, .bigbtn:active { transform: scale(.96); }
+  .btns button.main, .bigbtn { background: linear-gradient(135deg, var(--accent), #2563eb); color: #fff; border: 0; }
+  .bigbtn { display: block; width: 100%; padding: 14px; font-size: 1.05rem; font-weight: 800; margin: 14px 0; }
+  .btns button.next { background: linear-gradient(135deg, var(--accent2), #ea580c); color: #fff; border: 0; }
+  .btns button.next.ready { animation: nudge 1.2s ease-in-out infinite; }
+  @keyframes nudge { 50% { transform: translateX(4px); } }
+  .btns small { font-weight: 600; color: var(--muted); }
+  .msg { margin-top: 10px; padding: 9px 12px; border-radius: 12px; display: none; font-weight: 700; }
+  .msg.ok { display: block; background: var(--ok-bg); color: var(--ok); animation: rise .3s; }
+  .msg.bad { display: block; background: var(--bad-bg); color: var(--bad); animation: rise .3s; }
+  .hint, .sol { margin-top: 10px; padding: 10px 12px; border-radius: 12px; display: none; }
+  .hint { background: var(--hint-bg); }
+  .sol { background: var(--sol-bg); }
+  .hint.show, .sol.show { display: block; animation: rise .3s; }
+  .sol p { margin: 4px 0; }
+  .shake { animation: shake .45s; }
+  @keyframes shake {
+    0%, 100% { transform: none; } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); }
+    60% { transform: translateX(-5px); } 80% { transform: translateX(3px); }
+  }
+
+  /* ===== Графики, схемы и варианты ответа ===== */
+  .graph { margin: 0 0 10px; color: var(--text); }
+  .graph svg { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto; }
+  .gl { stroke: var(--accent); }
+  .gd { fill: var(--accent); }
+  .opts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .opts button {
+    font: inherit; font-weight: 700; text-align: left; padding: 11px 12px; border-radius: 12px; cursor: pointer;
+    border: 2px solid var(--line); background: var(--field); color: var(--text); transition: transform .1s;
+  }
+  .opts button.sel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--field)); }
+  .opts button.right { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+  .opts button.wrong { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+
+  /* ===== Тренажёр и контрольная ===== */
+  .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .mini-stats div { background: var(--field); border: 1px solid var(--line); border-radius: 12px; padding: 8px; text-align: center; }
+  .mini-stats b { display: block; font-size: 1.35rem; font-weight: 900; color: var(--accent); }
+  .mini-stats span { font-size: .75rem; color: var(--muted); }
+  .exam-rules { margin: 8px 0 0; padding-left: 20px; }
+  .exam-rules li { margin: 2px 0; }
+  .grade { font-size: 4.5rem; font-weight: 900; line-height: 1; margin: 6px 0; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .result-head { text-align: center; }
+  .rv-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 800; }
+  .rv-ok { color: var(--ok); } .rv-bad { color: var(--bad); }
+  .rv p { margin: 4px 0; font-size: .92rem; }
+  .rv details summary { cursor: pointer; color: var(--accent); font-weight: 700; font-size: .92rem; margin-top: 6px; }
+  .rv details .sol { display: block; }
+
+  /* ===== Всплывающие сообщения, конфетти, финальное окно ===== */
+  #toasts { position: fixed; left: 0; right: 0; bottom: 18px; z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; padding: 0 16px; }
+  .toast {
+    background: var(--text); color: var(--bg); font-weight: 800; padding: 10px 18px; border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.25); animation: toastIn .35s ease both; text-align: center;
+  }
+  .toast.out { animation: toastOut .4s ease both; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(20px) scale(.9); } to { opacity: 1; transform: none; } }
+  @keyframes toastOut { to { opacity: 0; transform: translateY(10px); } }
+  #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+  .modal { position: fixed; inset: 0; z-index: 70; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(8, 10, 30, .55); }
+  .modal.show { display: flex; animation: rise .3s; }
+  .modal-box { background: var(--card); border-radius: 24px; padding: 24px 20px; max-width: 380px; width: 100%; text-align: center; box-shadow: var(--shadow); }
+  .modal-box h2 { font-size: 1.5rem; font-weight: 900; margin: 0 0 4px; }
+  .big-stars { font-size: 2.6rem; font-weight: 900; color: var(--gold); margin: 8px 0 0; }
+  .modal-box .btns { justify-content: center; margin-top: 16px; }
+  footer { color: var(--muted); font-size: .85rem; text-align: center; margin: 24px 0 8px; }
+  footer a { color: var(--accent); font-weight: 700; text-decoration: none; }
+
+  /* Если в телефоне отключены анимации — уважаем это */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <svg class="bolt" style="width:70px;right:14px;top:10px" viewBox="0 0 24 24" fill="#fff"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+  <svg class="bolt" style="width:38px;left:-6px;bottom:20px;animation-delay:-1.5s" viewBox="0 0 24 24" fill="#fff"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+  <svg class="bolt" style="width:26px;left:52%;top:6px;animation-delay:-2.6s" viewBox="0 0 24 24" fill="#fff"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+  <div class="hero-in">
+    <h1>Постоянный ток</h1>
+    <p>Закон Ома, соединения, работа и мощность тока, 10 класс. Решай, собирай звёзды, повышай звание.</p>
+    <div class="stats">
+      <div class="stat"><b id="stStars">0</b><span>звёзд из 39</span></div>
+      <div class="stat"><b id="stStreak">0</b><span>серия подряд</span></div>
+      <div class="stat"><b id="stBest">0</b><span>лучшая серия</span></div>
+    </div>
+    <div class="rank">
+      <div class="rank-top"><span>Звание: <b id="rankName">Электрон</b></span><span id="rankNext"></span></div>
+      <div class="rank-bar"><div id="rankFill"></div></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="sticky">
+    <nav class="tabs" id="tabs">
+      <button type="button" data-v="tasks" class="on">Задачи</button>
+      <button type="button" data-v="train">Тренажёр</button>
+      <button type="button" data-v="exam">Контрольная</button>
+    </nav>
+    <div id="rowTasks">
+      <div class="bar"><div id="barFill"></div></div>
+      <div class="sticky-row"><span id="progressText">Решено 0 из 13</span><span><b id="stickyStars">★ 0</b></span><button id="reset" class="linkbtn" type="button">Сбросить</button></div>
+    </div>
+    <div id="rowTrain" class="sticky-row" hidden><span>Верно с первого раза: <b id="trRow">0 из 0</b></span><button id="trReset" class="linkbtn" type="button">Обнулить</button></div>
+    <div id="rowExam" class="exam-row" hidden><span>Осталось <b id="exTime">20:00</b></span><span>Отвечено <b id="exAns">0</b> из 10</span></div>
+  </div>
+
+  <!-- ================= Вкладка «Задачи» ================= -->
+  <div id="view-tasks" class="view">
+    <!-- Симулятор электрической цепи -->
+    <section class="card sim">
+      <h2>Лаборатория: электрическая цепь</h2>
+      <p class="muted">Источник и две лампы. Голубые точки — электроны: чем больше ток, тем быстрее они бегут. Лампа горит ярче, когда на ней больше мощность.</p>
+      <div class="mode"><div class="seg" id="modeSeg">
+        <button type="button" data-m="ser" class="on">Последовательно</button>
+        <button type="button" data-m="par">Параллельно</button>
+      </div></div>
+      <canvas id="circCanvas" aria-label="Схема электрической цепи с лампами и бегущими электронами"></canvas>
+      <div class="gauges">
+        <div class="g i"><span>Ток в цепи</span><b id="gI">0,4</b><small>А</small></div>
+        <div class="g"><span>Сопротивление</span><b id="gR">30</b><small>Ом</small></div>
+        <div class="g"><span>Мощность</span><b id="gP">4,8</b><small>Вт</small></div>
+      </div>
+      <table class="ctable">
+        <thead><tr><th></th><th>R, Ом</th><th>U, В</th><th>I, А</th><th>P, Вт</th></tr></thead>
+        <tbody id="ctBody"></tbody>
+      </table>
+      <label class="sl"><div class="sl-top"><span>Напряжение источника U</span><output id="oU">12 В</output></div>
+        <input type="range" id="sU" min="1" max="12" step="0.5" value="12"></label>
+      <label class="sl"><div class="sl-top"><span>Сопротивление лампы 1 (R₁)</span><output id="oR1">10 Ом</output></div>
+        <input type="range" id="sR1" min="1" max="30" step="1" value="10"></label>
+      <label class="sl"><div class="sl-top"><span>Сопротивление лампы 2 (R₂)</span><output id="oR2">20 Ом</output></div>
+        <input type="range" id="sR2" min="1" max="30" step="1" value="20"></label>
+      <p class="sim-tip" id="simTip">Переключи на «Параллельно» и посмотри: лампы вспыхнут ярче, а общий ток вырастет.</p>
+
+      <div class="plot-head"><h3>Живой график I(U)</h3><button class="linkbtn" id="plotClear" type="button">Очистить</button></div>
+      <canvas id="plotCanvas" aria-label="График зависимости тока от напряжения"></canvas>
+      <div class="plot-foot">
+        <p class="plot-note" id="plotNote">Двигай ползунок напряжения: точка пойдёт по прямой через ноль — это закон Ома.</p>
+      </div>
+    </section>
+
+    <!-- Ссылка на документ с теорией -->
+    <a class="card theory" href="teoriya-tok.docx" download="Теория_постоянный_ток.docx">
+      <span class="theory-ic">W</span>
+      <span class="theory-tx"><b>Скачать теорию с примерами</b><small>Word, 7 страниц: формулы, разборы, схемы</small></span>
+      <span class="theory-arr">↓</span>
+    </a>
+
+    <details class="card sheet">
+      <summary>Шпаргалка формул</summary>
+      <table>
+        <tr><td>Сила тока</td><td>I = q / t</td></tr>
+        <tr><td>Число электронов</td><td>N = q / e</td></tr>
+        <tr><td>Закон Ома для участка</td><td>I = U / R</td></tr>
+        <tr><td>Сопротивление проводника</td><td>R = ρ·l / S</td></tr>
+        <tr><td>Последовательно</td><td>R = R₁ + R₂, I одинаковый</td></tr>
+        <tr><td>Параллельно</td><td>1/R = 1/R₁ + 1/R₂, U одинаковое</td></tr>
+        <tr><td>Работа тока</td><td>A = U·I·t</td></tr>
+        <tr><td>Мощность</td><td>P = U·I = I²R = U²/R</td></tr>
+        <tr><td>Закон Джоуля–Ленца</td><td>Q = I²·R·t</td></tr>
+        <tr><td>Закон Ома для полной цепи</td><td>I = ε / (R + r)</td></tr>
+      </table>
+      <p class="fmt">e = 1,6·10⁻¹⁹ Кл. Для двух параллельных: R = R₁·R₂ / (R₁ + R₂). 1 кВт·ч = 3,6·10⁶ Дж.</p>
+      <ul class="rules">
+        <li>Время — в секундах: 1 мин = 60 с, 1 ч = 3600 с (кроме ответа в кВт·ч).</li>
+        <li>мА → А: ÷1000; кОм → Ом: ×1000; мм² в формуле R = ρl/S можно оставить, если ρ дано в Ом·мм²/м.</li>
+        <li>Звёзды: 3 за чистое решение, −1 за подсказку, −1 за ошибку, 1 если открыл решение.</li>
+      </ul>
+    </details>
+
+    <div class="filters" id="filters">
+      <button class="chip on" data-f="all" type="button">Все</button>
+      <button class="chip" data-f="ohm" type="button">Ток и закон Ома</button>
+      <button class="chip" data-f="circ" type="button">Соединения</button>
+      <button class="chip" data-f="power" type="button">Мощность и ЭДС</button>
+      <button class="chip" data-f="todo" type="button">Нерешённые</button>
+    </div>
+
+    <div id="tasks"></div>
+  </div>
+
+  <!-- ================= Вкладка «Тренажёр» ================= -->
+  <div id="view-train" class="view" hidden>
+    <section class="card">
+      <h2>Тренажёр</h2>
+      <p class="muted">Бесконечные задачи: каждый раз новые числа. Звёзды здесь не начисляются, зато можно тренироваться сколько угодно.</p>
+      <div class="filters" id="trainTopics">
+        <button class="chip on" data-f="all" type="button">Все темы</button>
+        <button class="chip" data-f="ohm" type="button">Ток и закон Ома</button>
+        <button class="chip" data-f="circ" type="button">Соединения</button>
+        <button class="chip" data-f="power" type="button">Мощность и ЭДС</button>
+      </div>
+      <div class="mini-stats">
+        <div><b id="trOk">0</b><span>верно с первого раза</span></div>
+        <div><b id="trTotal">0</b><span>всего решено</span></div>
+        <div><b id="trStreak">0</b><span>серия</span></div>
+      </div>
+    </section>
+    <div id="trainBox"></div>
+  </div>
+
+  <!-- ================= Вкладка «Контрольная» ================= -->
+  <div id="view-exam" class="view" hidden>
+    <section class="card" id="examStart">
+      <h2>Контрольная работа</h2>
+      <p class="muted">Проверь себя как на настоящей контрольной.</p>
+      <ul class="exam-rules">
+        <li>10 случайных задач по всем темам</li>
+        <li>20 минут, таймер вверху экрана</li>
+        <li>Без подсказок и решений, ответы проверяются в конце</li>
+        <li>Оценка: 9–10 верных — «5», 7–8 — «4», 5–6 — «3», меньше — «2»</li>
+      </ul>
+      <button class="bigbtn" id="examGo" type="button">Начать контрольную</button>
+      <p class="muted" id="examBest"></p>
+    </section>
+    <div id="examRun" hidden>
+      <div id="examList"></div>
+      <button class="bigbtn" id="examSubmit" type="button">Сдать работу</button>
+    </div>
+    <div id="examResult" hidden></div>
+  </div>
+
+  <footer>
+    Ответ засчитывается, если он отличается от точного не больше чем на 3%.<br>
+    Ещё тренажёры: <a href="https://dreadzz322.github.io/mkt-zadachi/">МКТ</a>
+  </footer>
+</main>
+
+<div id="toasts"></div>
+<canvas id="confetti"></canvas>
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h2>Все задачи решены!</h2>
+    <p class="muted" id="mRank"></p>
+    <div class="big-stars" id="mStars"></div>
+    <p class="muted" id="mBest"></p>
+    <div class="btns">
+      <button type="button" class="main" id="mClose">Ура!</button>
+      <button type="button" id="mAgain">Пройти заново</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================= Общие помощники =================
+const E_CH = 1.6e-19;
+const TOPICS = { ohm: "Ток и закон Ома", circ: "Соединения", power: "Мощность и ЭДС" };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const ri = (a, b, step = 1) => a + step * Math.floor(Math.random() * ((b - a) / step + 1));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// Степень десяти надстрочными цифрами: 19 → ¹⁹
+const SUP = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻" };
+const sup = n => String(n).split("").map(c => SUP[c]).join("");
+function sci(x, d = 2) {
+  let e = Math.floor(Math.log10(Math.abs(x)));
+  let m = (x / Math.pow(10, e)).toFixed(d);
+  if (Math.abs(+m) >= 10) { e++; m = (x / Math.pow(10, e)).toFixed(d); }
+  return m.replace(".", ",") + "·10" + sup(e);
+}
+// Красивая запись числа: большие и маленькие — со степенью, остальные — 3 значащие цифры
+function fmt(x) {
+  const a = Math.abs(x);
+  if (a === 0) return "0";
+  if (a >= 1e5 || a < 1e-4) return sci(x);
+  const s = a >= 100 ? String(Math.round(x)) : String(Number(x.toPrecision(3)));
+  return s.replace(".", ",").replace("-", "−");
+}
+
+// Превращает ввод вроде «6,25·10^18», «6.25*10^18», «6,25e18» в число
+function parseAnswer(raw) {
+  let s = raw.trim().replace(/\s+/g, "").replace(/,/g, ".")
+    .replace(/[−–]/g, "-")
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => "0123456789-"["⁰¹²³⁴⁵⁶⁷⁸⁹⁻".indexOf(c)]);
+  s = s.replace(/[·*×x]10\^?\(?([+-]?\d+)\)?$/i, "e$1");
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)) return NaN;
+  return parseFloat(s);
+}
+function checkNumber(t, raw) {
+  const v = parseAnswer(raw);
+  if (isNaN(v)) return { ok: false, bad: true, text: "Не понял число. Пример записи: 6,25e18" };
+  if (Math.abs(v - t.answer) / Math.abs(t.answer) <= 0.03) return { ok: true };
+  const ratio = Math.log10(Math.abs(v / t.answer));
+  return { ok: false, text: Math.abs(ratio - Math.round(ratio)) < 0.02 && Math.round(ratio) !== 0
+    ? "Почти: цифры верные, но ошибка в степени десяти. Проверь перевод единиц (мА, кОм, минуты)."
+    : "Пока неверно. Попробуй ещё или открой подсказку." };
+}
+
+// ================= Рисунки: график I(U) и схемы (SVG) =================
+let svgId = 0;
+function axes(id, xLabel, yLabel) {
+  return `
+    <defs><marker id="arr-${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+    <line x1="30" y1="150" x2="245" y2="150" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr-${id})"/>
+    <line x1="30" y1="150" x2="30" y2="12" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr-${id})"/>
+    <text x="258" y="168" font-size="13" fill="currentColor" text-anchor="end">${xLabel}</text>
+    <text x="38" y="20" font-size="13" fill="currentColor">${yLabel}</text>
+    <text x="20" y="165" font-size="12" fill="currentColor">0</text>`;
+}
+const LINE = 'class="gl" stroke-width="3" fill="none" stroke-linecap="round"';
+function dot(x, y, label, dx = 8, dy = -8) {
+  return `<circle cx="${x}" cy="${y}" r="4.5" class="gd"/>
+    <text x="${x + dx}" y="${y + dy}" font-size="13" font-weight="800" fill="currentColor">${label}</text>`;
+}
+// Вольт-амперная характеристика: прямая через ноль и точка A (U, I)
+function ohmSVG(U, I) {
+  const id = "g" + (++svgId), xA = 138, yA = 87;
+  return `<svg viewBox="0 0 260 175" role="img" aria-label="График I(U)">${axes(id, "U, В", "I, А")}
+    <line x1="30" y1="150" x2="230" y2="${150 - 63 * 200 / 108}" ${LINE}/>
+    <g stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity=".6">
+      <line x1="${xA}" y1="${yA}" x2="${xA}" y2="150"/><line x1="${xA}" y1="${yA}" x2="30" y2="${yA}"/>
+    </g>
+    <text x="${xA}" y="165" font-size="12" fill="currentColor" text-anchor="middle">${fmt(U)}</text>
+    <text x="24" y="${yA + 4}" font-size="12" fill="currentColor" text-anchor="end">${fmt(I)}</text>
+    ${dot(xA, yA, "A", -18, -8)}</svg>`;
+}
+// Схема: R1 последовательно с параллельными R2 и R3
+function mixedSVG(R1, R2, R3) {
+  const box = (x, y, t) => `<rect x="${x}" y="${y - 10}" width="44" height="20" rx="3" fill="none" class="gl" stroke-width="2.5"/>
+    <text x="${x + 22}" y="${y - 15}" font-size="12" fill="currentColor" text-anchor="middle">${t}</text>`;
+  return `<svg viewBox="0 0 260 120" role="img" aria-label="Схема соединения"><g stroke="currentColor" stroke-width="2" fill="none">
+    <line x1="8" y1="62" x2="44" y2="62"/><line x1="88" y1="62" x2="120" y2="62"/>
+    <line x1="120" y1="36" x2="120" y2="92"/><line x1="220" y1="36" x2="220" y2="92"/>
+    <line x1="120" y1="36" x2="148" y2="36"/><line x1="192" y1="36" x2="220" y2="36"/>
+    <line x1="120" y1="92" x2="148" y2="92"/><line x1="192" y1="92" x2="220" y2="92"/>
+    <line x1="220" y1="62" x2="252" y2="62"/></g>
+    <circle cx="8" cy="62" r="3" fill="currentColor"/><circle cx="252" cy="62" r="3" fill="currentColor"/>
+    <circle cx="120" cy="62" r="3" fill="currentColor"/><circle cx="220" cy="62" r="3" fill="currentColor"/>
+    ${box(44, 62, "R₁ = " + R1 + " Ом")}${box(148, 36, "R₂ = " + R2 + " Ом")}${box(148, 92, "R₃ = " + R3 + " Ом")}
+    <text x="8" y="84" font-size="12" fill="currentColor">A</text><text x="246" y="84" font-size="12" fill="currentColor">B</text></svg>`;
+}
+
+// ================= Основные 13 задач (за них звёзды) =================
+const TASKS = [
+  { topic: "ohm", title: "Сила тока",
+    cond: "Через поперечное сечение проводника за 2 минуты прошёл заряд 36 Кл. Найди силу тока.",
+    answer: 0.3, unit: "А",
+    hint: "I = q / t. Время переведи в секунды.",
+    sol: ["t = 2 мин = 120 с", "I = q / t = 36 / 120 = <b>0,3 А</b>"] },
+  { topic: "ohm", title: "Число электронов",
+    cond: "По проводнику течёт ток 1,6 А. Сколько электронов проходит через его сечение за 10 с?",
+    answer: 1e20, unit: "электронов",
+    hint: "Сначала найди заряд q = I·t, потом раздели на заряд одного электрона e = 1,6·10⁻¹⁹ Кл.",
+    sol: ["q = I·t = 1,6 · 10 = 16 Кл", "N = q / e = 16 / 1,6·10⁻¹⁹ = <b>1·10²⁰</b>"] },
+  { topic: "ohm", title: "Закон Ома",
+    cond: "Резистор сопротивлением 40 Ом подключили к напряжению 12 В. Какой ток через него течёт?",
+    answer: 0.3, unit: "А",
+    hint: "Закон Ома для участка цепи: I = U / R.",
+    sol: ["I = U / R = 12 / 40 = <b>0,3 А</b>"] },
+  { topic: "ohm", title: "Сопротивление провода",
+    cond: "Найди сопротивление медного провода длиной 100 м и площадью сечения 0,5 мм². Удельное сопротивление меди 0,017 Ом·мм²/м.",
+    answer: 3.4, unit: "Ом",
+    hint: "R = ρ·l / S. Раз ρ дано в Ом·мм²/м, площадь можно оставить в мм².",
+    sol: ["R = ρ·l / S = 0,017 · 100 / 0,5 = <b>3,4 Ом</b>", "Длиннее провод — больше сопротивление, толще — меньше."] },
+  { topic: "ohm", title: "Сопротивление по графику",
+    cond: "На графике — зависимость силы тока от напряжения для резистора. Найди его сопротивление.",
+    svg: () => ohmSVG(6, 0.3),
+    answer: 20, unit: "Ом",
+    hint: "Возьми любую точку на прямой, например A, и посчитай R = U / I.",
+    sol: ["В точке A: U = 6 В, I = 0,3 А", "R = U / I = 6 / 0,3 = <b>20 Ом</b>", "Чем круче прямая I(U), тем меньше сопротивление."] },
+  { topic: "circ", title: "Последовательное соединение",
+    cond: "Резисторы 4 Ом и 6 Ом соединены последовательно и подключены к напряжению 20 В. Найди силу тока в цепи.",
+    answer: 2, unit: "А",
+    hint: "При последовательном соединении сопротивления складываются: R = R₁ + R₂. Потом закон Ома.",
+    sol: ["R = 4 + 6 = 10 Ом", "I = U / R = 20 / 10 = <b>2 А</b>", "Ток одинаковый в обоих резисторах."] },
+  { topic: "circ", title: "Параллельное соединение",
+    cond: "Резисторы 6 Ом и 12 Ом соединены параллельно. Найди их общее сопротивление.",
+    answer: 4, unit: "Ом",
+    hint: "Для двух параллельных резисторов: R = R₁·R₂ / (R₁ + R₂).",
+    sol: ["R = 6 · 12 / (6 + 12) = 72 / 18 = <b>4 Ом</b>", "Общее сопротивление параллельных резисторов всегда меньше самого маленького из них."] },
+  { topic: "circ", title: "Лампы: было и стало",
+    cond: "Две одинаковые лампы были включены последовательно, а потом их переключили параллельно к тому же источнику. Как изменился общий ток?",
+    options: ["Увеличился в 2 раза", "Увеличился в 4 раза", "Уменьшился в 4 раза", "Не изменился"], correct: 1,
+    hint: "Пусть одна лампа R. Найди общее сопротивление в обоих случаях: 2R и R/2.",
+    sol: ["Последовательно: R₁ = R + R = 2R.", "Параллельно: R₂ = R/2.", "Сопротивление уменьшилось в 4 раза, значит ток при том же напряжении <b>увеличился в 4 раза</b>."] },
+  { topic: "circ", title: "Смешанное соединение",
+    cond: "Найди общее сопротивление участка AB (см. схему).",
+    svg: () => mixedSVG(2, 6, 3),
+    answer: 4, unit: "Ом",
+    hint: "Сначала замени параллельные R₂ и R₃ одним резистором, потом прибавь R₁.",
+    sol: ["R₂₃ = 6 · 3 / (6 + 3) = 2 Ом", "R = R₁ + R₂₃ = 2 + 2 = <b>4 Ом</b>"] },
+  { topic: "power", title: "Сопротивление лампы",
+    cond: "На лампе написано «220 В, 60 Вт». Найди сопротивление её нити в рабочем режиме.",
+    answer: 806.7, unit: "Ом",
+    hint: "P = U² / R, значит R = U² / P.",
+    sol: ["R = U² / P = 220² / 60 = 48 400 / 60 ≈ <b>807 Ом</b>"] },
+  { topic: "power", title: "Закон Джоуля–Ленца",
+    cond: "Какое количество теплоты выделит резистор 20 Ом за 5 минут при токе 2 А? Ответ дай в килоджоулях.",
+    answer: 24, unit: "кДж",
+    hint: "Q = I²·R·t, время в секундах. Ответ в джоулях раздели на 1000.",
+    sol: ["t = 5 мин = 300 с", "Q = I²Rt = 2² · 20 · 300 = 24 000 Дж = <b>24 кДж</b>"] },
+  { topic: "power", title: "Расход энергии",
+    cond: "Чайник мощностью 2000 Вт работал 6 минут. Сколько энергии он израсходовал в киловатт-часах?",
+    answer: 0.2, unit: "кВт·ч",
+    hint: "A = P·t. Если P в кВт, а t в часах, ответ сразу в кВт·ч. 6 мин = 0,1 ч.",
+    sol: ["P = 2 кВт, t = 6 мин = 0,1 ч", "A = P·t = 2 · 0,1 = <b>0,2 кВт·ч</b>", "Именно киловатт-часы считает домашний счётчик."] },
+  { topic: "power", title: "Закон Ома для полной цепи",
+    cond: "Источник с ЭДС 12 В и внутренним сопротивлением 1 Ом замкнут на резистор 5 Ом. Найди силу тока.",
+    answer: 2, unit: "А",
+    hint: "I = ε / (R + r): внутреннее сопротивление источника тоже мешает току.",
+    sol: ["I = ε / (R + r) = 12 / (5 + 1) = <b>2 А</b>"] }
+];
+
+// ================= Генераторы случайных задач (для тренажёра и контрольной) =================
+const MATS = [
+  { n: "медного", rho: 0.017 }, { n: "алюминиевого", rho: 0.028 },
+  { n: "никелинового", rho: 0.42 }, { n: "нихромового", rho: 1.1 }
+];
+const NICE = [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 24, 30, 40, 60];
+// Пары резисторов, для которых параллельное сопротивление — «красивое» число
+const PAR = [[6, 12], [3, 6], [4, 12], [10, 15], [12, 24], [20, 30], [6, 3], [10, 40], [2, 2], [8, 8], [5, 20], [30, 60], [15, 30]];
+const DEVICES = [
+  { n: "Чайник", P: 2000, v: "работал" }, { n: "Утюг", P: 1500, v: "работал" }, { n: "Обогреватель", P: 1000, v: "работал" },
+  { n: "Телевизор", P: 150, v: "работал" }, { n: "Лампа", P: 100, v: "горела" }, { n: "Микроволновка", P: 800, v: "работала" }
+];
+const CONCEPT = [
+  { cond: "Две одинаковые лампы были включены последовательно, а потом их переключили параллельно к тому же источнику. Как изменился общий ток?",
+    options: ["Увеличился в 2 раза", "Увеличился в 4 раза", "Уменьшился в 4 раза", "Не изменился"], correct: 1,
+    hint: "Последовательно общее сопротивление 2R, параллельно R/2.",
+    sol: ["2R → R/2: сопротивление уменьшилось в 4 раза.", "Значит ток <b>увеличился в 4 раза</b>."] },
+  { cond: "К резистору параллельно подключили ещё один резистор. Как изменилось общее сопротивление участка?",
+    options: ["Увеличилось", "Уменьшилось", "Не изменилось"], correct: 1,
+    hint: "Параллельно ток получает ещё один путь. Легче ли ему стало течь?",
+    sol: ["У тока появился дополнительный путь, поэтому общее сопротивление <b>уменьшилось</b>.", "Оно всегда меньше самого маленького из параллельных сопротивлений."] },
+  { cond: "Длину проводника увеличили в 2 раза, не меняя материал и толщину. Как изменилось его сопротивление?",
+    options: ["Увеличилось в 2 раза", "Уменьшилось в 2 раза", "Увеличилось в 4 раза", "Не изменилось"], correct: 0,
+    hint: "R = ρl / S: сопротивление прямо пропорционально длине.",
+    sol: ["R ~ l, значит сопротивление <b>увеличилось в 2 раза</b>."] },
+  { cond: "Площадь сечения проводника увеличили в 2 раза, длину и материал не меняли. Как изменилось сопротивление?",
+    options: ["Увеличилось в 2 раза", "Уменьшилось в 2 раза", "Уменьшилось в 4 раза", "Не изменилось"], correct: 1,
+    hint: "R = ρl / S: площадь стоит в знаменателе.",
+    sol: ["R ~ 1/S, значит сопротивление <b>уменьшилось в 2 раза</b>: толстому проводу легче проводить ток."] },
+  { cond: "Напряжение на резисторе увеличили в 2 раза. Как изменилась выделяемая на нём мощность?",
+    options: ["Увеличилась в 2 раза", "Увеличилась в 4 раза", "Не изменилась", "Уменьшилась в 2 раза"], correct: 1,
+    hint: "P = U² / R, сопротивление не меняется.",
+    sol: ["P ~ U², значит мощность <b>увеличилась в 4 раза</b>."] },
+  { cond: "Две лампы соединены последовательно. Одна перегорела. Что будет со второй?",
+    options: ["Погаснет", "Будет гореть так же", "Будет гореть ярче"], correct: 0,
+    hint: "Последовательно у тока только один путь.",
+    sol: ["Цепь разорвалась, тока нет, поэтому вторая лампа <b>погаснет</b>.", "Так раньше вели себя старые ёлочные гирлянды."] },
+  { cond: "Две лампы соединены параллельно. Одна перегорела. Что будет со второй?",
+    options: ["Погаснет", "Будет гореть так же", "Будет гореть ярче"], correct: 1,
+    hint: "Параллельно на каждой лампе напряжение источника, и у каждой свой путь для тока.",
+    sol: ["Напряжение на второй лампе не изменилось, поэтому она <b>будет гореть так же</b>.", "Поэтому все приборы в квартире включены параллельно."] }
+];
+const GEN = [
+  { topic: "ohm", title: "Сила тока", make() {
+    const I = pick([0.2, 0.25, 0.5, 1, 1.5, 2, 3, 4]), tm = pick([0.5, 1, 2, 5, 10]), t = tm * 60, q = I * t;
+    return { cond: `Через поперечное сечение проводника за ${fmt(tm)} мин прошёл заряд ${fmt(q)} Кл. Найди силу тока.`, answer: I, unit: "А",
+      hint: "I = q / t, время в секундах.",
+      sol: [`t = ${fmt(tm)} мин = ${t} с`, `I = q / t = ${fmt(q)} / ${t} = <b>${fmt(I)} А</b>`] };
+  } },
+  { topic: "ohm", title: "Число электронов", make() {
+    const I = pick([0.32, 0.8, 1.6, 3.2, 4.8]), t = pick([1, 2, 5, 10, 20, 60]), q = I * t, N = q / E_CH;
+    return { cond: `По проводнику течёт ток ${fmt(I)} А. Сколько электронов проходит через его сечение за ${t} с?`, answer: N, unit: "электронов",
+      hint: "q = I·t, затем N = q / e, где e = 1,6·10⁻¹⁹ Кл.",
+      sol: [`q = I·t = ${fmt(I)} · ${t} = ${fmt(q)} Кл`, `N = q / e = ${fmt(q)} / 1,6·10⁻¹⁹ ≈ <b>${sci(N)}</b>`] };
+  } },
+  { topic: "ohm", title: "Закон Ома", make() {
+    const R = pick(NICE), I = pick([0.1, 0.2, 0.25, 0.5, 0.6, 1, 1.5, 2]), U = +(I * R).toFixed(3), kind = pick(["I", "U", "R"]);
+    if (kind === "I") return { cond: `Резистор сопротивлением ${R} Ом подключили к напряжению ${fmt(U)} В. Какой ток через него течёт?`, answer: I, unit: "А",
+      hint: "I = U / R.", sol: [`I = U / R = ${fmt(U)} / ${R} = <b>${fmt(I)} А</b>`] };
+    if (kind === "U") return { cond: `Через резистор сопротивлением ${R} Ом течёт ток ${fmt(I)} А. Какое напряжение на резисторе?`, answer: U, unit: "В",
+      hint: "Из закона Ома: U = I·R.", sol: [`U = I·R = ${fmt(I)} · ${R} = <b>${fmt(U)} В</b>`] };
+    return { cond: `При напряжении ${fmt(U)} В через резистор течёт ток ${fmt(I * 1000)} мА. Найди сопротивление резистора.`, answer: R, unit: "Ом",
+      hint: "R = U / I. Не забудь: мА → А делением на 1000.", sol: [`I = ${fmt(I * 1000)} мА = ${fmt(I)} А`, `R = U / I = ${fmt(U)} / ${fmt(I)} = <b>${R} Ом</b>`] };
+  } },
+  { topic: "ohm", title: "Сопротивление провода", make() {
+    const m = pick(MATS), l = pick([2, 5, 10, 20, 50, 100, 200]), S = pick([0.1, 0.2, 0.5, 1, 1.5, 2.5]), R = m.rho * l / S;
+    return { cond: `Найди сопротивление ${m.n} провода длиной ${l} м и сечением ${fmt(S)} мм². Удельное сопротивление ${fmt(m.rho)} Ом·мм²/м.`, answer: R, unit: "Ом",
+      hint: "R = ρ·l / S, площадь можно оставить в мм².",
+      sol: [`R = ρl / S = ${fmt(m.rho)} · ${l} / ${fmt(S)} ≈ <b>${fmt(R)} Ом</b>`] };
+  } },
+  { topic: "ohm", title: "Сопротивление по графику", make() {
+    const R = pick([5, 10, 20, 25, 40, 50]), U = pick([2, 4, 5, 6, 8, 10]), I = U / R;
+    return { cond: "На графике — зависимость силы тока от напряжения для резистора. Найди его сопротивление.",
+      svg: () => ohmSVG(U, I), answer: R, unit: "Ом",
+      hint: "Возьми точку A на прямой и посчитай R = U / I.",
+      sol: [`В точке A: U = ${fmt(U)} В, I = ${fmt(I)} А`, `R = U / I = ${fmt(U)} / ${fmt(I)} = <b>${R} Ом</b>`] };
+  } },
+  { topic: "circ", title: "Последовательное соединение", make() {
+    const R1 = pick(NICE), R2 = pick(NICE), I = pick([0.2, 0.5, 1, 1.5, 2]), U = +(I * (R1 + R2)).toFixed(3);
+    if (Math.random() < 0.5) return { cond: `Резисторы ${R1} Ом и ${R2} Ом соединены последовательно и подключены к напряжению ${fmt(U)} В. Найди силу тока в цепи.`,
+      answer: I, unit: "А", hint: "R = R₁ + R₂, затем I = U / R.",
+      sol: [`R = ${R1} + ${R2} = ${R1 + R2} Ом`, `I = U / R = ${fmt(U)} / ${R1 + R2} = <b>${fmt(I)} А</b>`] };
+    const U2 = I * R2;
+    return { cond: `Резисторы ${R1} Ом и ${R2} Ом соединены последовательно и подключены к напряжению ${fmt(U)} В. Найди напряжение на втором резисторе.`,
+      answer: U2, unit: "В", hint: "Найди общий ток I = U / (R₁ + R₂), он одинаковый для обоих резисторов. Потом U₂ = I·R₂.",
+      sol: [`I = ${fmt(U)} / (${R1} + ${R2}) = ${fmt(I)} А`, `U₂ = I·R₂ = ${fmt(I)} · ${R2} = <b>${fmt(U2)} В</b>`] };
+  } },
+  { topic: "circ", title: "Параллельное соединение", make() {
+    const [R1, R2] = pick(PAR), R = R1 * R2 / (R1 + R2);
+    if (Math.random() < 0.5) return { cond: `Резисторы ${R1} Ом и ${R2} Ом соединены параллельно. Найди их общее сопротивление.`, answer: R, unit: "Ом",
+      hint: "R = R₁·R₂ / (R₁ + R₂).", sol: [`R = ${R1} · ${R2} / (${R1} + ${R2}) = ${R1 * R2} / ${R1 + R2} = <b>${fmt(R)} Ом</b>`] };
+    const U = pick([6, 12, 24, 30, 60]), I = U / R1 + U / R2;
+    return { cond: `Резисторы ${R1} Ом и ${R2} Ом соединены параллельно и подключены к напряжению ${U} В. Найди общий ток.`, answer: I, unit: "А",
+      hint: "Напряжение на обоих одинаковое. Найди ток в каждом и сложи.",
+      sol: [`I₁ = ${U} / ${R1} = ${fmt(U / R1)} А, I₂ = ${U} / ${R2} = ${fmt(U / R2)} А`, `I = I₁ + I₂ = <b>${fmt(I)} А</b>`] };
+  } },
+  { topic: "circ", title: "Подумай и выбери", make() {
+    const c = pick(CONCEPT);
+    return Object.assign({}, c, { sol: c.sol.slice() });
+  } },
+  { topic: "circ", title: "Смешанное соединение", make() {
+    const [R2, R3] = pick(PAR), R1 = pick([1, 2, 3, 4, 5, 6, 10]), R23 = R2 * R3 / (R2 + R3), R = R1 + R23;
+    return { cond: "Найди общее сопротивление участка AB (см. схему).", svg: () => mixedSVG(R1, R2, R3), answer: R, unit: "Ом",
+      hint: "Сначала замени параллельные R₂ и R₃ одним резистором, потом прибавь R₁.",
+      sol: [`R₂₃ = ${R2} · ${R3} / (${R2} + ${R3}) = ${fmt(R23)} Ом`, `R = R₁ + R₂₃ = ${R1} + ${fmt(R23)} = <b>${fmt(R)} Ом</b>`] };
+  } },
+  { topic: "power", title: "Мощность", make() {
+    const U = pick([6, 12, 24, 127, 220]), P = pick([3, 5, 12, 25, 40, 60, 100]), kind = pick(["R", "I"]);
+    if (kind === "R") return { cond: `На лампе написано «${U} В, ${P} Вт». Найди сопротивление её нити в рабочем режиме.`, answer: U * U / P, unit: "Ом",
+      hint: "P = U² / R, значит R = U² / P.", sol: [`R = U² / P = ${U}² / ${P} = ${U * U} / ${P} ≈ <b>${fmt(U * U / P)} Ом</b>`] };
+    return { cond: `На лампе написано «${U} В, ${P} Вт». Какой ток течёт через неё в рабочем режиме?`, answer: P / U, unit: "А",
+      hint: "P = U·I, значит I = P / U.", sol: [`I = P / U = ${P} / ${U} ≈ <b>${fmt(P / U)} А</b>`] };
+  } },
+  { topic: "power", title: "Закон Джоуля–Ленца", make() {
+    const I = pick([0.5, 1, 1.5, 2, 3]), R = pick([5, 10, 20, 40, 50]), tm = pick([1, 2, 5, 10]), Q = I * I * R * tm * 60;
+    return { cond: `Какое количество теплоты выделит резистор ${R} Ом за ${tm} мин при токе ${fmt(I)} А? Ответ дай в килоджоулях.`, answer: Q / 1000, unit: "кДж",
+      hint: "Q = I²·R·t, время в секундах, ответ раздели на 1000.",
+      sol: [`t = ${tm * 60} с`, `Q = I²Rt = ${fmt(I)}² · ${R} · ${tm * 60} = ${fmt(Q)} Дж ≈ <b>${fmt(Q / 1000)} кДж</b>`] };
+  } },
+  { topic: "power", title: "Расход энергии", make() {
+    const d = pick(DEVICES), tm = pick([6, 12, 15, 30, 45, 60, 90, 120]), A = d.P / 1000 * tm / 60;
+    return { cond: `${d.n} мощностью ${d.P} Вт ${d.v} ${tm} мин. Сколько энергии израсходовано в киловатт-часах?`, answer: A, unit: "кВт·ч",
+      hint: "A = P·t: мощность в кВт, время в часах.",
+      sol: [`P = ${fmt(d.P / 1000)} кВт, t = ${tm} мин = ${fmt(tm / 60)} ч`, `A = P·t ≈ <b>${fmt(A)} кВт·ч</b>`] };
+  } },
+  { topic: "power", title: "Закон Ома для полной цепи", make() {
+    const r = pick([0.5, 1, 2]), R = pick([2, 3, 4, 5, 7, 9, 10]), I = pick([0.5, 1, 1.5, 2]), eps = +(I * (R + r)).toFixed(3);
+    if (Math.random() < 0.7) return { cond: `Источник с ЭДС ${fmt(eps)} В и внутренним сопротивлением ${fmt(r)} Ом замкнут на резистор ${R} Ом. Найди силу тока.`,
+      answer: I, unit: "А", hint: "I = ε / (R + r).", sol: [`I = ε / (R + r) = ${fmt(eps)} / (${R} + ${fmt(r)}) = <b>${fmt(I)} А</b>`] };
+    return { cond: `Источник с ЭДС ${fmt(eps)} В и внутренним сопротивлением ${fmt(r)} Ом замкнули накоротко (R = 0). Найди ток короткого замыкания.`,
+      answer: eps / r, unit: "А", hint: "Короткое замыкание: внешнее сопротивление ноль, I = ε / r.",
+      sol: [`I = ε / r = ${fmt(eps)} / ${fmt(r)} = <b>${fmt(eps / r)} А</b>`, "Ток короткого замыкания очень большой — поэтому оно опасно."] };
+  } }
+];
+function genTask(i) { const g = GEN[i]; return Object.assign({ topic: g.topic, title: g.title, gen: i }, g.make()); }
+
+// ================= Сохранение прогресса =================
+const KEY = "tok-v1";
+function load(key, def) { try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v ? Object.assign(def, v) : def; } catch (e) { return def; } }
+function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+const state = load(KEY, { stars: {}, streak: 0, best: 0 });
+const saveState = () => save(KEY, state);
+
+const wrong = {}, usedHint = {}, usedSol = {};
+const MAX_STARS = TASKS.length * 3;
+const RANKS = [
+  [0, "Электрон"], [6, "Батарейка"], [13, "Лампочка"],
+  [21, "Знаток закона Ома"], [30, "Ампер"], [37, "Георг Ом"]
+];
+const totalStars = () => Object.values(state.stars).reduce((a, b) => a + b, 0);
+const solvedCount = () => Object.keys(state.stars).length;
+function rankFor(stars) { let k = 0; RANKS.forEach((r, i) => { if (stars >= r[0]) k = i; }); return k; }
+function potential(i) {
+  if (usedSol[i]) return 1;
+  let s = 3;
+  if (usedHint[i]) s--;
+  if (wrong[i]) s--;
+  return Math.max(1, s);
+}
+
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function vibrate(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+const $ = id => document.getElementById(id);
+
+// ================= Шапка и прогресс =================
+function updateHeader() {
+  const st = totalStars(), n = solvedCount();
+  $("stStars").textContent = st;
+  $("stStreak").textContent = state.streak;
+  $("stBest").textContent = state.best;
+  $("stickyStars").textContent = "★ " + st;
+  $("barFill").style.width = (n / TASKS.length * 100) + "%";
+  $("progressText").textContent = n === TASKS.length ? "Все " + TASKS.length + " решены!" : "Решено " + n + " из " + TASKS.length;
+  const k = rankFor(st), next = RANKS[k + 1];
+  $("rankName").textContent = RANKS[k][1];
+  $("rankNext").textContent = next ? "до «" + next[1] + "»: " + (next[0] - st) + " ★" : "высшее звание";
+  $("rankFill").style.width = (next ? (st - RANKS[k][0]) / (next[0] - RANKS[k][0]) * 100 : 100) + "%";
+}
+
+// ================= Всплывающие сообщения и конфетти =================
+function toast(text) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = text;
+  $("toasts").appendChild(t);
+  setTimeout(() => t.classList.add("out"), 2300);
+  setTimeout(() => t.remove(), 2800);
+}
+const cf = $("confetti"), cx = cf.getContext("2d");
+let parts = [], cfRunning = false;
+const CF_COLORS = ["#4f46e5", "#2563eb", "#f59e0b", "#fde047", "#e11d48", "#22d3ee"];
+function sizeConfetti() {
+  const d = devicePixelRatio || 1;
+  cf.width = innerWidth * d; cf.height = innerHeight * d;
+  cx.setTransform(d, 0, 0, d, 0, 0);
+}
+function burst(x, y, n = 70) {
+  if (reduced) return;
+  for (let k = 0; k < n; k++) {
+    parts.push({ x, y, vx: (Math.random() - .5) * 10, vy: -Math.random() * 10 - 3,
+      s: 5 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .4,
+      c: CF_COLORS[k % CF_COLORS.length], life: 80 + Math.random() * 50 });
+  }
+  if (!cfRunning) { cfRunning = true; requestAnimationFrame(cfTick); }
+}
+function burstAt(el, n) { const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, Math.max(40, r.top + 40), n); }
+function cfTick() {
+  cx.clearRect(0, 0, innerWidth, innerHeight);
+  parts.forEach(p => {
+    p.vy += .28; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life--;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r);
+    cx.globalAlpha = Math.min(1, p.life / 30); cx.fillStyle = p.c;
+    cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore();
+  });
+  parts = parts.filter(p => p.life > 0 && p.y < innerHeight + 30);
+  if (parts.length) requestAnimationFrame(cfTick);
+  else { cfRunning = false; cx.clearRect(0, 0, innerWidth, innerHeight); }
+}
+addEventListener("resize", sizeConfetti);
+sizeConfetti();
+function shake(el) { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
+
+// ================= Карточка задачи (общая для всех вкладок) =================
+function taskBody(t) {
+  return `<p class="cond">${t.cond}</p>
+    ${t.svg ? `<div class="graph">${t.svg()}</div>` : ""}
+    ${t.options
+      ? `<div class="opts">${t.options.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join("")}</div>`
+      : `<div class="row"><input type="text" inputmode="text" autocomplete="off" placeholder="Твой ответ"><span class="unit">${t.unit}</span></div>
+         <p class="fmt">Можно писать так: 0,25 или 6,25e18 или 6,25·10^18</p>`}`;
+}
+const solHTML = t => t.sol.map(p => "<p>" + p + "</p>").join("");
+
+// Карточка с проверкой, подсказкой и решением. cb: onCorrect, onWrong, onHint, onSol, extraBtn
+function buildCard(t, num, cb, headRight = "") {
+  const el = document.createElement("section");
+  el.className = "card task " + t.topic;
+  el.dataset.topic = t.topic;
+  el.innerHTML = `
+    <div class="task-top"><span class="tag">${TOPICS[t.topic]}</span>${headRight}</div>
+    <h2>${num ? num + ". " : ""}${t.title}</h2>
+    ${taskBody(t)}
+    <div class="btns">
+      ${t.options ? "" : `<button type="button" class="main" data-a="check">Проверить</button>`}
+      <button type="button" data-a="hint">Подсказка${cb.hintCost ? " <small>−1★</small>" : ""}</button>
+      <button type="button" data-a="sol">Решение</button>
+      ${cb.extraBtn || ""}
+    </div>
+    <div class="msg"></div>
+    <div class="hint">${t.hint}</div>
+    <div class="sol">${solHTML(t)}</div>`;
+  const input = el.querySelector("input"), msg = el.querySelector(".msg");
+  const good = () => { msg.className = "msg ok"; cb.onCorrect(el, msg); };
+  const bad = text => { msg.className = "msg bad"; msg.textContent = text; vibrate(90); shake(el); cb.onWrong(el, msg); };
+  if (t.options) {
+    el.querySelectorAll(".opts button").forEach(b => {
+      b.onclick = () => {
+        if (+b.dataset.k === t.correct) {
+          el.querySelectorAll(".opts button").forEach(x => x.classList.remove("wrong"));
+          b.classList.add("right"); good();
+        } else { b.classList.add("wrong"); bad("Нет, попробуй другой вариант или открой подсказку."); }
+      };
+    });
+  } else {
+    const check = () => {
+      const r = checkNumber(t, input.value);
+      if (r.ok) good();
+      else if (r.bad) { msg.className = "msg bad"; msg.textContent = r.text; }
+      else bad(r.text);
+    };
+    el.querySelector('[data-a="check"]').onclick = check;
+    input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+  }
+  el.querySelector('[data-a="hint"]').onclick = () => {
+    const h = el.querySelector(".hint");
+    h.classList.toggle("show");
+    if (h.classList.contains("show") && cb.onHint) cb.onHint();
+  };
+  el.querySelector('[data-a="sol"]').onclick = () => {
+    const s = el.querySelector(".sol");
+    s.classList.toggle("show");
+    if (s.classList.contains("show") && cb.onSol) cb.onSol();
+  };
+  return el;
+}
+
+// ================= Вкладка «Задачи»: 13 задач со звёздами =================
+const cards = [];
+function renderStars(i, pop) {
+  const el = cards[i].querySelector(".stars");
+  const earned = state.stars[i];
+  const n = earned !== undefined ? earned : potential(i);
+  el.innerHTML = [0, 1, 2].map(k => `<span class="${k < n ? (earned !== undefined ? "on" : "pot") : "off"}">★</span>`).join("");
+  el.classList.remove("pop");
+  if (pop) { void el.offsetWidth; el.classList.add("pop"); }
+}
+TASKS.forEach((t, i) => {
+  const el = buildCard(t, i + 1, {
+    hintCost: true,
+    onCorrect(el, msg) {
+      if (state.stars[i] !== undefined) { msg.textContent = "Верно! (уже решено раньше)"; return; }
+      const rankBefore = rankFor(totalStars()), got = potential(i);
+      state.stars[i] = got;
+      state.streak++;
+      state.best = Math.max(state.best, state.streak);
+      saveState();
+      msg.textContent = ["", "Верно! +1 ★", "Верно! +2 ★", "Отлично! +3 ★"][got];
+      el.classList.add("solved");
+      renderStars(i, true);
+      updateHeader();
+      vibrate([20, 40, 20]);
+      burstAt(el, got === 3 ? 90 : 50);
+      if ([3, 5, 8, 13].includes(state.streak)) toast("Серия " + state.streak + " подряд! Ток идёт без сопротивления");
+      const rankAfter = rankFor(totalStars());
+      if (rankAfter > rankBefore) setTimeout(() => toast("Новое звание: " + RANKS[rankAfter][1]), 600);
+      if (solvedCount() === TASKS.length) setTimeout(showFinal, 1200);
+      applyFilter();
+    },
+    onWrong() {
+      if (state.stars[i] === undefined) wrong[i] = (wrong[i] || 0) + 1;
+      if (state.streak) { state.streak = 0; saveState(); updateHeader(); }
+      renderStars(i);
+    },
+    onHint() { if (state.stars[i] === undefined) { usedHint[i] = true; renderStars(i); } },
+    onSol() { if (state.stars[i] === undefined) { usedSol[i] = true; renderStars(i); } }
+  }, `<span class="stars"></span>`);
+  if (state.stars[i] !== undefined) el.classList.add("solved");
+  el.style.animationDelay = Math.min(i, 6) * 0.05 + "s";
+  cards.push(el);
+  $("tasks").appendChild(el);
+  renderStars(i);
+});
+
+let filter = "all";
+function applyFilter() {
+  cards.forEach((el, i) => {
+    const show = filter === "all" || (filter === "todo" ? state.stars[i] === undefined : el.dataset.topic === filter);
+    el.classList.toggle("hidden", !show);
+  });
+}
+$("filters").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  filter = b.dataset.f;
+  $("filters").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === b));
+  applyFilter();
+});
+
+function showFinal() {
+  const st = totalStars();
+  $("mStars").textContent = "★ " + st + " из " + MAX_STARS;
+  $("mRank").textContent = "Твоё звание: " + RANKS[rankFor(st)][1];
+  $("mBest").textContent = "Лучшая серия: " + state.best + " подряд";
+  $("modal").classList.add("show");
+  burst(innerWidth / 2, innerHeight / 3, 160);
+}
+function resetAll() {
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  location.reload();
+}
+$("mClose").onclick = () => $("modal").classList.remove("show");
+$("mAgain").onclick = resetAll;
+$("reset").onclick = () => { if (confirm("Сбросить все звёзды и начать заново?")) resetAll(); };
+updateHeader();
+
+// ================= Вкладка «Тренажёр» =================
+const TR_KEY = "tok-train";
+const tr = load(TR_KEY, { ok: 0, total: 0, streak: 0 });
+let trTopic = "all", trLast = -1;
+function trStats() {
+  $("trOk").textContent = tr.ok; $("trTotal").textContent = tr.total; $("trStreak").textContent = tr.streak;
+  $("trRow").textContent = tr.ok + " из " + tr.total;
+}
+function nextTrain() {
+  let ids = GEN.map((g, i) => i).filter(i => trTopic === "all" || GEN[i].topic === trTopic);
+  if (ids.length > 1) ids = ids.filter(i => i !== trLast);
+  const gi = pick(ids); trLast = gi;
+  const t = genTask(gi);
+  let wrongOnce = false, sawSol = false, done = false;
+  const el = buildCard(t, 0, {
+    extraBtn: `<button type="button" class="next" data-a="next">Дальше →</button>`,
+    onCorrect(el, msg) {
+      if (done) { msg.textContent = "Верно!"; return; }
+      done = true;
+      const clean = !wrongOnce && !sawSol;
+      tr.total++;
+      if (clean) { tr.ok++; tr.streak++; } else tr.streak = 0;
+      save(TR_KEY, tr); trStats();
+      msg.textContent = clean ? "Верно с первого раза!" : "Верно!";
+      el.classList.add("solved");
+      el.querySelector('[data-a="next"]').classList.add("ready");
+      vibrate([20, 40, 20]);
+      burstAt(el, clean ? 60 : 30);
+      if (clean && [5, 10, 20, 30, 50].includes(tr.streak)) toast("Серия " + tr.streak + " в тренажёре!");
+    },
+    onWrong() { if (!done) { wrongOnce = true; if (tr.streak) { tr.streak = 0; save(TR_KEY, tr); trStats(); } } },
+    onSol() { sawSol = true; }
+  });
+  el.querySelector('[data-a="next"]').onclick = () => { nextTrain(); $("trainBox").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); };
+  $("trainBox").replaceChildren(el);
+}
+$("trainTopics").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  trTopic = b.dataset.f; trLast = -1;
+  $("trainTopics").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === b));
+  nextTrain();
+});
+$("trReset").onclick = () => { if (confirm("Обнулить счёт тренажёра?")) { tr.ok = tr.total = tr.streak = 0; save(TR_KEY, tr); trStats(); } };
+trStats();
+nextTrain();
+
+// ================= Вкладка «Контрольная» =================
+const EX_KEY = "tok-exam-best", EX_N = 10, EX_SEC = 20 * 60;
+const exBest = load(EX_KEY, { grade: 0, correct: 0, sec: 0, date: "" });
+let ex = null;
+const mmss = s => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+function showBest() {
+  $("examBest").textContent = exBest.grade
+    ? `Лучший результат: «${exBest.grade}», верно ${exBest.correct} из ${EX_N} за ${mmss(exBest.sec)} (${exBest.date}).`
+    : "Ты ещё не писал контрольную. Удачи!";
+}
+const gradeFor = c => c >= 9 ? 5 : c >= 7 ? 4 : c >= 5 ? 3 : 2;
+function examAnswered(i) {
+  const el = ex.els[i], t = ex.tasks[i];
+  return t.options ? el.querySelector(".opts .sel") !== null : el.querySelector("input").value.trim() !== "";
+}
+function examCount() { let n = 0; ex.tasks.forEach((t, i) => { if (examAnswered(i)) n++; }); $("exAns").textContent = n; return n; }
+function startExam() {
+  const ids = shuffle(GEN.map((g, i) => i)).slice(0, EX_N).sort((a, b) => a - b);
+  const tasks = ids.map(genTask);
+  const els = tasks.map((t, i) => {
+    const el = document.createElement("section");
+    el.className = "card task " + t.topic;
+    el.innerHTML = `<div class="task-top"><span class="tag">${TOPICS[t.topic]}</span><span class="muted" style="margin:0">${i + 1} из ${EX_N}</span></div>
+      <h2>${i + 1}. ${t.title}</h2>${taskBody(t)}`;
+    el.querySelectorAll(".opts button").forEach(b => b.onclick = () => {
+      el.querySelectorAll(".opts button").forEach(x => x.classList.toggle("sel", x === b)); examCount();
+    });
+    const inp = el.querySelector("input");
+    if (inp) inp.addEventListener("input", examCount);
+    return el;
+  });
+  ex = { tasks, els, left: EX_SEC, start: Date.now() };
+  $("examList").replaceChildren(...els);
+  $("examStart").hidden = true; $("examResult").hidden = true; $("examRun").hidden = false;
+  examCount();
+  tickExam();
+  ex.timer = setInterval(tickExam, 1000);
+  showRows();
+  scrollTop();
+}
+function tickExam() {
+  ex.left = EX_SEC - Math.floor((Date.now() - ex.start) / 1000);
+  if (ex.left <= 0) { ex.left = 0; $("exTime").textContent = "00:00"; finishExam(true); return; }
+  $("exTime").textContent = mmss(ex.left);
+  $("rowExam").classList.toggle("late", ex.left <= 60);
+}
+function finishExam(timeout) {
+  clearInterval(ex.timer);
+  const sec = Math.min(EX_SEC, Math.round((Date.now() - ex.start) / 1000));
+  let correct = 0;
+  const review = ex.tasks.map((t, i) => {
+    const el = ex.els[i];
+    let ok = false, yours = "нет ответа";
+    if (t.options) {
+      const s = el.querySelector(".opts .sel");
+      if (s) { yours = t.options[+s.dataset.k]; ok = +s.dataset.k === t.correct; }
+    } else {
+      const raw = el.querySelector("input").value.trim();
+      if (raw) { yours = raw + " " + t.unit; ok = checkNumber(t, raw).ok; }
+    }
+    if (ok) correct++;
+    const right = t.options ? t.options[t.correct] : fmt(t.answer) + " " + t.unit;
+    return `<section class="card rv task ${t.topic}">
+      <div class="rv-top"><span>${i + 1}. ${t.title}</span><span class="${ok ? "rv-ok" : "rv-bad"}">${ok ? "Верно" : "Неверно"}</span></div>
+      <p>${t.cond}</p>
+      ${t.svg ? `<div class="graph">${t.svg()}</div>` : ""}
+      <p>Твой ответ: <b>${yours}</b></p>
+      ${ok ? "" : `<p>Правильный ответ: <b>${right}</b></p>`}
+      <details ${ok ? "" : "open"}><summary>Решение</summary><div class="sol">${solHTML(t)}</div></details>
+    </section>`;
+  });
+  const grade = gradeFor(correct);
+  const better = grade > exBest.grade || (grade === exBest.grade && (correct > exBest.correct || (correct === exBest.correct && sec < exBest.sec)));
+  if (better) { Object.assign(exBest, { grade, correct, sec, date: new Date().toLocaleDateString("ru-RU") }); save(EX_KEY, exBest); }
+  const words = { 5: "Отлично!", 4: "Хорошо!", 3: "Удовлетворительно", 2: "Надо потренироваться" }[grade];
+  $("examResult").innerHTML = `
+    <section class="card result-head">
+      <p class="muted" style="margin:0">${timeout ? "Время вышло. " : ""}Оценка</p>
+      <div class="grade">${grade}</div>
+      <h2>${words}</h2>
+      <p class="muted">Верно ${correct} из ${EX_N}, время ${mmss(sec)}${better ? ". Новый лучший результат!" : ""}</p>
+      <div class="btns" style="justify-content:center">
+        <button type="button" class="main" id="exAgain">Ещё раз</button>
+        <button type="button" id="exTrain">В тренажёр</button>
+      </div>
+    </section>
+    <h2 style="margin:18px 4px 0">Разбор</h2>
+    ${review.join("")}`;
+  $("examRun").hidden = true; $("examResult").hidden = false;
+  ex = null;
+  showRows();
+  scrollTop();
+  $("exAgain").onclick = startExam;
+  $("exTrain").onclick = () => setView("train");
+  if (grade === 5) setTimeout(() => burst(innerWidth / 2, innerHeight / 3, 160), 300);
+  if (timeout) toast("Время вышло, работа сдана");
+  showBest();
+}
+$("examGo").onclick = startExam;
+$("examSubmit").onclick = () => {
+  const left = EX_N - examCount();
+  if (left > 0 && !confirm(`Без ответа задач: ${left}. Всё равно сдать работу?`)) return;
+  finishExam(false);
+};
+showBest();
+
+// ================= Переключение вкладок =================
+let view = "tasks";
+function showRows() {
+  $("rowTasks").hidden = view !== "tasks";
+  $("rowTrain").hidden = view !== "train";
+  $("rowExam").hidden = !(view === "exam" && ex);
+}
+function scrollTop() {
+  const top = document.querySelector(".hero").offsetHeight;
+  if (scrollY > top) scrollTo({ top, behavior: "auto" });
+}
+function setView(v) {
+  view = v;
+  ["tasks", "train", "exam"].forEach(k => { $("view-" + k).hidden = k !== v; });
+  $("tabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  showRows();
+  scrollTop();
+  try { history.replaceState(null, "", v === "tasks" ? location.pathname : "#" + v); } catch (e) {}
+}
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setView(b.dataset.v); });
+if (["#train", "#exam"].includes(location.hash)) setView(location.hash.slice(1));
+
+// ================= Симулятор цепи и живой график I(U) =================
+// Цепь считается по закону Ома. Электроны бегут по проводам со скоростью, пропорциональной току,
+// а яркость лампы зависит от выделяемой на ней мощности P = U·I.
+(function circuitSim() {
+  const cv = $("circCanvas"), g = cv.getContext("2d");
+  const c = { U: 12, R1: 10, R2: 20, mode: "ser" };
+  let W = 320, H = 230, running = false, last = 0;
+  let res = {};          // результаты расчёта цепи
+  let loops = [];        // пути электронов: { pts, len, I, off }
+
+  function solve() {
+    const { U, R1, R2 } = c;
+    if (c.mode === "ser") {
+      const R = R1 + R2, I = U / R;
+      res = { R, I, U1: I * R1, U2: I * R2, I1: I, I2: I };
+    } else {
+      const R = R1 * R2 / (R1 + R2), I1 = U / R1, I2 = U / R2;
+      res = { R, I: I1 + I2, U1: U, U2: U, I1, I2 };
+    }
+    res.P1 = res.U1 * res.I1; res.P2 = res.U2 * res.I2; res.P = U * res.I;
+  }
+  // Геометрия схемы: левая сторона — источник, лампы сверху (последовательно) или в двух ветках (параллельно)
+  function geom() {
+    const L = 34, Rx = W - 26, T = 30, B = H - 30, mid = (T + B) / 2;
+    const len = pts => pts.reduce((s, p, k) => k ? s + Math.hypot(p[0] - pts[k - 1][0], p[1] - pts[k - 1][1]) : 0, 0);
+    const old = loops;
+    if (c.mode === "ser") {
+      const pts = [[L, B], [L, T], [Rx, T], [Rx, B], [L, B]];
+      loops = [{ pts, len: len(pts), I: res.I }];
+      return { L, Rx, T, B, mid, lamps: [[L + (Rx - L) * 0.36, T, 0], [L + (Rx - L) * 0.72, T, 1]], amm: [(L + Rx) / 2, B] };
+    }
+    const x1 = L + (Rx - L) * 0.52;
+    const pA = [[L, B], [L, T], [x1, T], [x1, B], [L, B]], pB = [[L, B], [L, T], [Rx, T], [Rx, B], [L, B]];
+    loops = [{ pts: pA, len: len(pA), I: res.I1 }, { pts: pB, len: len(pB), I: res.I2 }];
+    loops.forEach((l, k) => { if (old[k]) l.off = old[k].off; });
+    return { L, Rx, T, B, mid, lamps: [[x1, mid, 0], [Rx, mid, 1]], amm: [(L + x1) / 2, B] };
+  }
+  let G = null;
+  // Точка на ломаной на расстоянии s от начала
+  function along(pts, s) {
+    for (let k = 1; k < pts.length; k++) {
+      const [ax, ay] = pts[k - 1], [bx, by] = pts[k], d = Math.hypot(bx - ax, by - ay);
+      if (s <= d) return [ax + (bx - ax) * s / d, ay + (by - ay) * s / d];
+      s -= d;
+    }
+    return pts[pts.length - 1];
+  }
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  function draw() {
+    const text = css("--text"), field = css("--field"), muted = css("--muted");
+    g.clearRect(0, 0, W, H);
+    // Провода
+    g.strokeStyle = muted; g.lineWidth = 3; g.lineJoin = "round";
+    loops.forEach(l => { g.beginPath(); l.pts.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); });
+    // Электроны: одинаковый шаг, скорость пропорциональна току в этом пути
+    g.fillStyle = "#38bdf8";
+    loops.forEach(l => {
+      const n = Math.max(4, Math.floor(l.len / 24));
+      for (let k = 0; k < n; k++) {
+        const s = ((l.off || 0) + k * l.len / n) % l.len;
+        const [x, y] = along(l.pts, s);
+        g.beginPath(); g.arc(x, y, 2.8, 0, Math.PI * 2); g.fill();
+      }
+    });
+    // Источник тока на левой стороне
+    const bx = G.L, by = G.mid;
+    g.fillStyle = field; g.fillRect(bx - 16, by - 9, 32, 18);
+    g.strokeStyle = text; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(bx - 14, by - 5); g.lineTo(bx + 14, by - 5); g.stroke();
+    g.lineWidth = 6; g.beginPath(); g.moveTo(bx - 7, by + 5); g.lineTo(bx + 7, by + 5); g.stroke();
+    g.fillStyle = text; g.font = "800 12px Nunito, system-ui, sans-serif"; g.textAlign = "left";
+    g.fillText("+", bx + 17, by - 2); g.fillText("−", bx + 13, by + 14);
+    g.fillText(fmt(c.U) + " В", bx + 8, by - 18);
+    // Амперметр
+    const [ax, ay] = G.amm;
+    g.fillStyle = field; g.beginPath(); g.arc(ax, ay, 11, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = text; g.lineWidth = 2; g.stroke();
+    g.fillStyle = text; g.textAlign = "center"; g.font = "900 12px Nunito, system-ui, sans-serif"; g.fillText("A", ax, ay + 4);
+    g.font = "700 11px Nunito, system-ui, sans-serif"; g.fillText(fmt(res.I) + " А", ax, ay - 15);
+    // Лампы со свечением
+    G.lamps.forEach(([x, y, k]) => {
+      const P = k ? res.P2 : res.P1, R = k ? c.R2 : c.R1;
+      const b = Math.min(1, Math.sqrt(P / 30));
+      if (b > 0.02) {
+        const rg = g.createRadialGradient(x, y, 4, x, y, 14 + 34 * b);
+        rg.addColorStop(0, `rgba(255, 214, 90, ${0.95 * b})`); rg.addColorStop(1, "rgba(255, 214, 90, 0)");
+        g.fillStyle = rg; g.beginPath(); g.arc(x, y, 14 + 34 * b, 0, Math.PI * 2); g.fill();
+      }
+      g.fillStyle = b > 0.05 ? `rgba(255, 236, 160, ${0.35 + 0.65 * b})` : field;
+      g.beginPath(); g.arc(x, y, 13, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = text; g.lineWidth = 2; g.stroke();
+      g.beginPath(); g.moveTo(x - 9, y - 9); g.lineTo(x + 9, y + 9); g.moveTo(x + 9, y - 9); g.lineTo(x - 9, y + 9); g.stroke();
+      g.fillStyle = text; g.font = "800 11px Nunito, system-ui, sans-serif";
+      if (c.mode === "ser") { g.textAlign = "center"; g.fillText(`Л${k + 1}: ${R} Ом`, x, y + 28); }
+      else { g.textAlign = "right"; g.fillText(`Л${k + 1}: ${R} Ом`, x - 18, y + 4); }
+    });
+  }
+  function frame(t) {
+    if (!running) return;
+    const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
+    last = t;
+    // Скорость электронов на рисунке: растёт с током, но не бесконечно
+    loops.forEach(l => { l.off = ((l.off || 0) + Math.min(260, 45 * l.I) * dt) % l.len; });
+    draw();
+    requestAnimationFrame(frame);
+  }
+  function start() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+  function stop() { running = false; }
+  function resize() {
+    const d = devicePixelRatio || 1;
+    W = cv.clientWidth || W; H = cv.clientHeight || H;
+    cv.width = W * d; cv.height = H * d;
+    g.setTransform(d, 0, 0, d, 0, 0);
+    G = geom();
+  }
+
+  // ---------- Таблица и приборы ----------
+  function showNumbers() {
+    $("gI").textContent = fmt(res.I); $("gR").textContent = fmt(res.R); $("gP").textContent = fmt(res.P);
+    const row = (n, R, U, I, P, cls = "") => `<tr class="${cls}"><td>${n}</td><td>${fmt(R)}</td><td>${fmt(U)}</td><td>${fmt(I)}</td><td>${fmt(P)}</td></tr>`;
+    $("ctBody").innerHTML = row("Лампа 1", c.R1, res.U1, res.I1, res.P1) + row("Лампа 2", c.R2, res.U2, res.I2, res.P2) + row("Вся цепь", res.R, c.U, res.I, res.P, "total");
+  }
+  const tip = $("simTip");
+  function say(text) { tip.textContent = text; tip.classList.remove("flash"); void tip.offsetWidth; tip.classList.add("flash"); }
+
+  // ---------- Живой график I(U) ----------
+  const pc = $("plotCanvas"), pg = pc.getContext("2d");
+  let PW = 300, PH = 190, trail = [];
+  function plotResize() {
+    const d = devicePixelRatio || 1;
+    PW = pc.clientWidth || PW; PH = pc.clientHeight || PH;
+    pc.width = PW * d; pc.height = PH * d;
+    pg.setTransform(d, 0, 0, d, 0, 0);
+  }
+  function drawPlot() {
+    const pts = trail.concat([{ U: c.U, I: res.I, R: res.R }]);
+    const Imax = Math.max(0.5, ...pts.map(q => q.I)) * 1.2, Umax = 13;
+    const Lm = 38, B = PH - 22, Rr = PW - 12, Tt = 14;
+    const X = v => Lm + (Rr - Lm) * v / Umax, Y = v => B - (B - Tt) * v / Imax;
+    const text = css("--text"), muted = css("--muted"), acc = css("--accent");
+    pg.clearRect(0, 0, PW, PH);
+    pg.strokeStyle = text; pg.fillStyle = text; pg.lineWidth = 1.5;
+    pg.beginPath(); pg.moveTo(Lm, Tt - 6); pg.lineTo(Lm, B); pg.lineTo(Rr + 6, B); pg.stroke();
+    pg.beginPath(); pg.moveTo(Lm - 4, Tt); pg.lineTo(Lm, Tt - 6); pg.lineTo(Lm + 4, Tt); pg.fill();
+    pg.beginPath(); pg.moveTo(Rr, B - 4); pg.lineTo(Rr + 6, B); pg.lineTo(Rr, B + 4); pg.fill();
+    pg.font = "700 12px Nunito, system-ui, sans-serif";
+    pg.textAlign = "left"; pg.fillText("I, А", Lm + 6, Tt + 2);
+    pg.textAlign = "right"; pg.fillText("U, В", Rr + 4, B - 8);
+    pg.fillStyle = muted; pg.font = "11px Nunito, system-ui, sans-serif";
+    pg.fillText("0", Lm - 5, B + 14);
+    const it = [Imax / 2.4, Imax / 1.2].map(v => Number(v.toPrecision(2)));
+    pg.textAlign = "right"; it.forEach(v => pg.fillText(fmt(v), Lm - 5, Y(v) + 4));
+    pg.textAlign = "center"; [4, 8, 12].forEach(v => pg.fillText(String(v), X(v), B + 14));
+    // Пунктир: прямая I = U / R для текущего сопротивления цепи
+    const k = 1 / res.R, uEnd = Math.min(Umax, Imax / k);
+    pg.save(); pg.setLineDash([5, 5]); pg.strokeStyle = muted; pg.lineWidth = 1.5;
+    pg.beginPath(); pg.moveTo(X(0), Y(0)); pg.lineTo(X(uEnd), Y(k * uEnd)); pg.stroke(); pg.restore();
+    pg.fillStyle = muted; pg.font = "600 11px Nunito, system-ui, sans-serif"; pg.textAlign = "right";
+    pg.fillText(`пунктир: R = ${fmt(res.R)} Ом`, Rr + 4, Tt + 2);
+    // След точки
+    pg.strokeStyle = acc; pg.lineWidth = 2.5; pg.lineJoin = "round";
+    pg.beginPath(); pts.forEach((q, n) => { const x = X(q.U), y = Y(q.I); n ? pg.lineTo(x, y) : pg.moveTo(x, y); }); pg.stroke();
+    pg.fillStyle = acc; pg.globalAlpha = .45;
+    pts.forEach(q => { pg.beginPath(); pg.arc(X(q.U), Y(q.I), 2.2, 0, Math.PI * 2); pg.fill(); });
+    pg.globalAlpha = 1;
+    const cur = pts[pts.length - 1];
+    pg.fillStyle = "#f59e0b"; pg.beginPath(); pg.arc(X(cur.U), Y(cur.I), 6, 0, Math.PI * 2); pg.fill();
+  }
+  function note(what) {
+    const n = $("plotNote");
+    const txt = what === "U"
+      ? "Меняется только напряжение — точка идёт по прямой через ноль. Это закон Ома: I ~ U."
+      : "Сопротивление цепи изменилось — точка перескочила на другую прямую. Чем круче прямая, тем меньше сопротивление.";
+    if (n.textContent !== txt) { n.textContent = txt; n.classList.remove("flash"); void n.offsetWidth; n.classList.add("flash"); }
+  }
+  function update(what) {
+    solve(); G = geom(); showNumbers();
+    trail.push({ U: c.U, I: res.I, R: res.R });
+    if (trail.length > 300) trail.shift();
+    note(what); drawPlot();
+    if (!running) draw();
+  }
+  $("plotClear").onclick = () => { trail = []; drawPlot(); };
+
+  // ---------- Управление ----------
+  $("sU").addEventListener("input", e => {
+    const nu = +e.target.value, up = nu > c.U; c.U = nu;
+    $("oU").textContent = fmt(nu) + " В";
+    say(up ? "Напряжение больше — ток больше: I = U / R. Электроны побежали быстрее, лампы ярче (P = U·I)."
+           : "Напряжение меньше — ток меньше, лампы тускнеют.");
+    update("U");
+  });
+  ["R1", "R2"].forEach((key, k) => $("s" + key).addEventListener("input", e => {
+    c[key] = +e.target.value;
+    $("o" + key).textContent = c[key] + " Ом";
+    say(c.mode === "ser"
+      ? "Последовательно ток везде одинаковый, а напряжение делится пропорционально сопротивлениям: U₁/U₂ = R₁/R₂. Ярче горит лампа с большим сопротивлением."
+      : "Параллельно на обеих лампах одинаковое напряжение, а ток больше там, где сопротивление меньше. Ярче горит лампа с меньшим сопротивлением.");
+    update("R");
+  }));
+  $("modeSeg").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || b.dataset.m === c.mode) return;
+    c.mode = b.dataset.m;
+    $("modeSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    loops = [];
+    say(c.mode === "par"
+      ? "Параллельно общее сопротивление меньше, чем у каждой лампы, поэтому общий ток больше, и лампы горят ярче."
+      : "Последовательно сопротивления складываются: общий ток меньше, лампы горят тусклее.");
+    update("R");
+  });
+
+  solve(); resize(); showNumbers(); plotResize(); draw(); drawPlot();
+  addEventListener("resize", () => { resize(); plotResize(); draw(); drawPlot(); });
+  $("tabs").addEventListener("click", () => setTimeout(() => { if (view === "tasks") { resize(); plotResize(); draw(); drawPlot(); } }, 0));
+  // Анимация работает только когда схема видна на экране — бережём батарею
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(es => es.forEach(en => en.isIntersecting ? start() : stop())).observe(cv);
+  } else start();
+})();
+</script>
+</body>
+</html>
